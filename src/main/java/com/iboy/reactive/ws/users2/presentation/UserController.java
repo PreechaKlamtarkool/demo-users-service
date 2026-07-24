@@ -1,5 +1,7 @@
 package com.iboy.reactive.ws.users2.presentation;
 
+import com.iboy.reactive.ws.users2.presentation.model.CreateUserRequest;
+import com.iboy.reactive.ws.users2.presentation.model.UserRest;
 import com.iboy.reactive.ws.users2.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -32,21 +34,15 @@ public class UserController {
     }
 
     @GetMapping("/{userId}")
-    public Mono<UserRest> getUser(@PathVariable("userId") UUID userId) {
-        return Mono.just(new UserRest(
-                userId,
-                "John",
-                "Doe",
-                "test@test.com"));
+    public Mono<ResponseEntity<UserRest>> getUser(@PathVariable("userId") UUID userId) {
+        return userService.getUserById(userId)
+                .map(userRest -> ResponseEntity.status(HttpStatus.OK).body(userRest))
+                .switchIfEmpty(Mono.just(ResponseEntity.notFound().build()));
     }
 
     @GetMapping
-    public Flux<UserRest> getUsers(@RequestParam(value = "offset", defaultValue = "0") int offset,
+    public Flux<UserRest> getUsers(@RequestParam(value = "page", defaultValue = "0") int page,
                                    @RequestParam(value = "limit", defaultValue = "50") int limit) {
-        return Flux.just(
-                new UserRest(UUID.randomUUID(), "John", "Doe", "test@test.com"),
-                new UserRest(UUID.randomUUID(), "Alice", "Smith", "alice@test.com"),
-                new UserRest(UUID.randomUUID(), "Bob", "Johnson", "bob@test.com")
-        );
+        return userService.findAll(page, limit);
     }
 }

@@ -1,4 +1,4 @@
-package com.iboy.reactive.ws.users2.presentation;
+package com.iboy.reactive.ws.users2.presentation.model;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
